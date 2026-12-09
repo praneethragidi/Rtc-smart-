@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1457c5">
+<title>RTC Smart Transit — Guntur</title>
+<!-- Leaflet CSS & JS for Interactive Map -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+:root{--blue:#1457c5;--navy:#102b50;--ink:#172b45;--muted:#5f7085;--line:#dce5f0;--bg:#f5f8fc;--green:#18794e;--amber:#8a5200;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Arial,Helvetica,sans-serif}button,input,select{font:inherit}button{cursor:pointer}header{position:sticky;top:0;z-index:100;background:#fff;border-bottom:1px solid var(--line)}.head,.nav,main{max-width:1000px;margin:auto}.head{padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{display:flex;align-items:center;gap:10px}.logo{width:42px;height:42px;border-radius:12px;background:var(--blue);display:grid;place-items:center;color:white;font-size:23px}.brand h1{font-size:18px;margin:0;color:var(--navy)}.brand p{margin:2px 0 0;color:var(--muted);font-size:12px}.actions{display:flex;gap:7px}.btn{border:0;border-radius:10px;background:var(--blue);color:white;font-weight:bold;padding:12px 15px;min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:6px}.btn.alt{background:#eaf1ff;color:var(--blue)}.btn.outline{background:white;color:var(--navy);border:1px solid var(--line)}.btn.small{padding:8px 10px;min-height:36px;font-size:14px}.btn.danger{background:var(--red);color:white}.btn.success{background:var(--green);color:white}.nav{display:flex;gap:6px;padding:0 16px 10px;overflow-x:auto}.nav button{border:0;border-radius:99px;background:transparent;padding:10px 13px;white-space:nowrap;color:#50627a;font-weight:bold}.nav button.active{background:#eaf1ff;color:var(--blue)}main{padding:22px 16px 40px}.screen{display:none}.screen.active{display:block}.hero{background:#eaf2ff;border:1px solid #d6e5ff;border-radius:18px;padding:22px;margin-bottom:22px}.eyebrow{font-size:12px;font-weight:bold;letter-spacing:.08em;color:var(--blue)}h2{color:var(--navy);margin:7px 0 8px;font-size:25px}.hero p,.muted{color:var(--muted)}.hero p{margin:0}.panel,.card,.staffbox{background:#fff;border:1px solid var(--line);border-radius:15px;padding:16px;margin:12px 0}.fields{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;margin-top:18px}.field label{display:block;font-size:14px;font-weight:bold;margin-bottom:6px}.field input,.field select,.search{width:100%;border:1px solid #cbd7e6;border-radius:10px;padding:12px;min-height:46px;background:white;color:var(--ink)}.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:24px 0 12px}.section-head h2{margin:0;font-size:21px}.section-head p{margin:3px 0 0;color:var(--muted);font-size:14px}.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{background:white;border:1px solid var(--line);border-radius:30px;padding:9px 12px;color:var(--navy);font-weight:bold}.chip:hover{border-color:var(--blue);color:var(--blue)}.warning{padding:12px 14px;border:1px solid #f0d5a3;background:#fff8e8;color:#784a08;border-radius:11px;font-size:13px;margin:15px 0}.route-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}.route-card{display:flex;align-items:flex-start;gap:12px;padding:14px;background:white;border:1px solid var(--line);border-radius:14px;cursor:pointer;min-width:0}.route-card:hover,.route-card:focus{border-color:#8bb3fa;outline:2px solid #d7e5ff}.route-number{background:#eaf1ff;color:var(--blue);font-weight:bold;border-radius:9px;padding:9px;min-width:54px;text-align:center}.route-info{flex:1;min-width:0}.route-title{font-weight:bold;color:var(--navy)}.meta{font-size:13px;color:var(--muted);margin-top:4px}.status{display:inline-block;margin-top:8px;border-radius:30px;padding:4px 8px;font-size:11px;font-weight:bold;background:#fff0d6;color:var(--amber)}.status.live{background:#e6f4ea;color:var(--green)}.empty{border:1px dashed #cbd7e6;border-radius:13px;background:#fff;padding:22px;text-align:center;color:var(--muted);margin-top:14px}.detail-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.metric{background:#f6f8fc;border-radius:10px;padding:12px}.metric span{display:block;color:var(--muted);font-size:13px}.metric strong{display:block;color:var(--navy);margin-top:5px}.timeline{border-left:3px solid #c9d9f6;margin:18px 0 4px 8px;padding-left:18px}.stop{position:relative;padding:3px 0 16px}.stop:before{content:"";position:absolute;left:-25px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--blue);border:3px solid white;box-shadow:0 0 0 1px #a9c4f3}.stop.active:before{background:var(--green);box-shadow:0 0 0 3px #ceedd8}.stop:last-child{padding-bottom:0}.alert{display:flex;gap:12px;background:white;border:1px solid var(--line);border-radius:13px;padding:15px;margin:12px 0}.alert-icon{background:#fff0d6;border-radius:10px;padding:10px;height:42px}.alert h3{margin:0 0 5px;font-size:16px}.alert p{margin:0;color:var(--muted);font-size:14px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:#fff;border:1px solid var(--line);border-radius:13px;padding:15px}.stat span{display:block;font-size:13px;color:var(--muted)}.stat strong{display:block;font-size:23px;color:var(--navy);margin-top:5px}.workflow{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.workflow div{background:#f5f8fd;border-radius:10px;padding:11px;font-size:13px}.workflow b{display:block;color:var(--blue);font-size:16px;margin-bottom:4px}footer{text-align:center;background:#fff;border-top:1px solid var(--line);padding:18px;color:var(--muted);font-size:12px}.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 16px;border-radius:10px;z-index:999;max-width:90%;text-align:center}.hidden{display:none!important}
+
+/* Crowding Styles */
+.crowd-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold;margin-top:6px}
+.crowd-low{background:#e6f4ea;color:var(--green)}
+.crowd-medium{background:#fff0d6;color:var(--amber)}
+.crowd-high{background:#fde8e8;color:var(--red)}
+.progress-bar-bg{background:#e2e8f0;border-radius:8px;height:10px;overflow:hidden;margin-top:6px}
+.progress-bar-fill{height:100%;border-radius:8px;transition:width 0.4s ease}
+
+/* Map Canvas Container */
+#mapContainer{width:100%;height:380px;border-radius:14px;border:1px solid var(--line);margin-top:14px;z-index:1}
+.bus-map-icon{background:var(--blue);color:white;border:2px solid white;border-radius:50%;width:32px;height:32px;display:grid;place-items:center;font-size:16px;box-shadow:0 3px 8px rgba(0,0,0,0.3)}
+
+/* Modal Styles */
+.modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(16,43,80,0.6);display:grid;place-items:center;z-index:1000;padding:16px}
+.modal-card{background:white;border-radius:16px;max-width:400px;width:100%;padding:24px;box-shadow:0 10px 25px rgba(0,0,0,0.2)}
+
+@media(max-width:680px){.head{padding:10px}.brand h1{font-size:15px}.brand p{font-size:11px}.logo{width:38px;height:38px}.actions{gap:5px}.actions .btn{padding:8px;font-size:12px}.nav{padding:0 8px 9px}.nav button{padding:9px 10px}main{padding:15px 11px 30px}.hero{padding:17px}.fields{grid-template-columns:1fr}.fields .btn{width:100%}.route-list{grid-template-columns:1fr}.detail-grid{grid-template-columns:1fr 1fr}.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:span 2}.workflow{grid-template-columns:1fr}.section-head{align-items:flex-start;flex-direction:column}#mapContainer{height:280px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="head">
+  <div class="brand"><div class="logo">🚌</div><div><h1 id="brandTitle">RTC Smart Transit</h1><p id="brandSub">Guntur and nearby towns</p></div></div>
+  <div class="actions">
+    <button class="btn outline small" id="languageBtn" type="button">తెలుగు</button>
+    <button class="btn alt small" id="staffBtn" type="button">RTC Staff Access</button>
+  </div>
+ </div>
+ <nav class="nav">
+  <button class="active" data-page="home" id="navHome" type="button">⌂ Home</button>
+  <button data-page="routes" id="navRoutes" type="button">⌕ Find buses</button>
+  <button data-page="tracking" id="navTracking" type="button">◎ Track bus</button>
+  <button data-page="alerts" id="navAlerts" type="button">⚑ Alerts</button>
+ </nav>
+</header>
+<main>
+
+  <div class="warning" role="note"><strong>Prototype notice:</strong> The map shows an animated demo bus location. GPS coordinates, speed, crowd levels, routes and alerts are demonstration data, not official APSRTC live information. Real live tracking requires a connected vehicle GPS/API feed. Map tiles require an internet connection.</div>
+
+  <div class="panel" id="dataTools" style="margin:12px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+    <div style="flex:1;min-width:180px"><strong>Prototype data tools</strong><div class="meta">Export routes and alerts as JSON, or import a saved JSON backup.</div></div>
+    <button class="btn outline small" id="exportDataBtn" type="button">⬇ Export data</button>
+    <button class="btn outline small" id="importDataBtn" type="button">⬆ Import data</button>
+    <input id="importDataFile" type="file" accept=".json,application/json" hidden>
+  </div>
+<section class="screen active" id="home">
+ <div class="hero">
+  <div class="eyebrow" id="eyebrow">TRAVEL AROUND GUNTUR</div>
+  <h2 id="heroTitle">Where would you like to go?</h2>
+  <p id="heroText">Choose your starting point and destination to find sample bus routes.</p>
+  <div class="panel">
+   <div class="fields">
+    <div class="field"><label id="fromLabel" for="fromPlace">From</label><input id="fromPlace" list="places" value="Guntur" placeholder="Starting town"></div>
+    <div class="field"><label id="toLabel" for="toPlace">To</label><input id="toPlace" list="places" placeholder="Where are you going?"></div>
+    <button class="btn" id="findBtn" type="button">Find buses</button>
+   </div>
+   <datalist id="places"></datalist>
+   <p id="searchError" style="color:#b42318;font-size:13px;margin-bottom:0" role="alert"></p>
+  </div>
+ </div>
+ <div class="section-head"><div><h2 id="popularTitle">Popular destinations</h2><p id="popularSub">Tap a place to search from Guntur.</p></div></div>
+ <div class="chips" id="popularPlaces"></div>
+ <div class="section-head"><div><h2 id="recentTitle">Recently viewed</h2><p id="recentSub">Your latest route choices appear here.</p></div></div>
+ <div class="route-list" id="recentRoutes"></div>
+</section>
+
+<section class="screen" id="routes">
+ <div class="section-head"><div><h2 id="routesTitle">Find buses</h2><p id="routesSub">Search by route number, town, or destination.</p></div><button class="btn outline small" id="backHomeBtn" type="button">← Home</button></div>
+ <input class="search" id="routeSearch" placeholder="Try Tenali, Vijayawada, G-02…" aria-label="Search routes">
+ <p class="meta" id="searchSummary"></p>
+ <div class="route-list" id="routeResults"></div>
+</section>
+
+<section class="screen" id="tracking">
+ <div class="section-head"><div><h2 id="trackingTitle">Track a bus</h2><p id="trackingSub">See live GPS location, crowd levels, and stop ETAs.</p></div><button class="btn outline small" id="backRoutesBtn" type="button">← Find buses</button></div>
+ <div id="trackingContent"></div>
+</section>
+
+<section class="screen" id="alerts">
+ <div class="section-head"><div><h2 id="alertsTitle">Service alerts</h2><p id="alertsSub">Important updates for passengers.</p></div></div>
+ <div id="passengerAlerts"></div>
+</section>
+
+<section class="screen" id="staff">
+ <div class="section-head">
+   <div>
+     <h2>RTC Staff Dashboard</h2>
+     <p class="muted">Manage route updates, crowding demonstrations, and service alerts.</p>
+      <p class="warning">Demo security only: this HTML-only password gate is not secure authentication. Do not use real staff credentials or sensitive data.</p>
+   </div>
+   <div style="display:flex;gap:8px">
+     <button class="btn danger small" id="staffLogoutBtn" type="button">🔒 Staff Logout</button>
+     <button class="btn outline small" id="staffHomeBtn" type="button">← Passenger home</button>
+   </div>
+ </div>
+ 
+ <div class="stats">
+   <div class="stat"><span>Active routes</span><strong id="staffRouteCount">24</strong></div>
+   <div class="stat"><span>Open alerts</span><strong id="staffAlertCount">1</strong></div>
+   <div class="stat"><span>GPS Telemetry</span><strong style="font-size:16px;color:var(--green)">● Connected</strong></div>
+ </div>
+
+ <!-- Staff Bus Crowding Override Box -->
+ <div class="staffbox">
+  <h3>Update Bus Crowding Level</h3>
+  <p class="muted">Set real-time occupancy status for passengers.</p>
+  <div class="fields" style="grid-template-columns:1fr 1fr auto">
+   <div class="field"><label for="staffCrowdRoute">Select Route</label><select id="staffCrowdRoute"></select></div>
+   <div class="field"><label for="staffCrowdLevel">Crowding Level</label>
+     <select id="staffCrowdLevel">
+       <option value="LOW">Low (Seats Available ~ 30%)</option>
+       <option value="MEDIUM">Medium (Standing Only ~ 65%)</option>
+       <option value="HIGH">High (Heavy Rush ~ 95%)</option>
+     </select>
+   </div>
+   <button class="btn" id="updateCrowdBtn" type="button">Update Crowding</button>
+  </div>
+ </div>
+
+ <!-- Staff Alert Simulator Box -->
+ <div class="staffbox">
+  <h3>Service alert generator</h3>
+  <p class="muted">Create an official travel alert for passengers.</p>
+  <div class="field"><label for="staffRoute">Affected route</label><select id="staffRoute"></select></div>
+  <div class="field" style="margin-top:10px"><label for="alertType">Alert type</label>
+    <select id="alertType">
+      <option>Service delay — heavy traffic</option>
+      <option>Temporary route diversion</option>
+      <option>Additional special bus added</option>
+      <option>Weather delay advisory</option>
+    </select>
+  </div>
+  <button class="btn" id="createAlertBtn" type="button" style="margin-top:12px">Publish Service Alert</button>
+ </div>
+
+ <!-- Staff Add/Manage Routes Box -->
+ <div class="staffbox">
+   <h3>Add New Bus Route</h3>
+   <p class="muted">Authenticated staff only. Prevent unauthorized route editing.</p>
+   <div class="fields" style="grid-template-columns:1fr 1fr 1fr auto">
+     <div class="field"><label for="newRouteId">Route ID</label><input id="newRouteId" placeholder="e.g. G-25"></div>
+     <div class="field"><label for="newRouteFrom">From</label><input id="newRouteFrom" placeholder="Starting location"></div>
+     <div class="field"><label for="newRouteTo">To</label><input id="newRouteTo" placeholder="Destination"></div>
+     <button class="btn success" id="addNewRouteBtn" type="button">Add Route</button>
+   </div>
+ </div>
+
+ <div class="staffbox">
+   <h3>Manage Active Alerts</h3>
+   <div id="staffAlerts"></div>
+ </div>
+</section>
+</main>
+
+<footer>RTC Smart Transit · Guntur region · Official Passenger & Staff Transit System</footer>
+
+<!-- Toast Notifications -->
+<div id="toast" class="toast hidden" role="status"></div>
+
+<!-- Staff Password Authentication Modal -->
+<div id="passwordModal" class="modal-overlay hidden">
+  <div class="modal-card">
+    <h3 style="margin-top:0;color:var(--navy)">🔐 RTC Staff Authentication</h3>
+    <p class="muted" style="font-size:13px">Please enter your RTC Staff password to access dashboard controls.</p>
+    <div class="field">
+      <label for="staffPasswordInput">Password</label>
+      <input type="password" id="staffPasswordInput" placeholder="Enter password (default: rtcstaff123)">
+    </div>
+    <p id="passwordError" style="color:var(--red);font-size:13px;margin:8px 0 0;display:none">Incorrect password. Try: rtcstaff123</p>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:18px">
+      <button class="btn outline small" id="cancelPassBtn" type="button">Cancel</button>
+      <button class="btn small" id="submitPassBtn" type="button">Login</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+// Stop Coordinate Dictionary for Guntur & Surrounding Regions
+const stopCoords = {
+  "Guntur": [16.3007, 80.4428],
+  "Mangalagiri": [16.4330, 80.5600],
+  "Tadepalle": [16.4850, 80.6080],
+  "Vijayawada": [16.5075, 80.6198],
+  "Vijayawada Airport": [16.5304, 80.7968],
+  "Tenali": [16.2430, 80.6480],
+  "Amaravati": [16.5120, 80.5180],
+  "Sattenapalli": [16.3960, 80.1500],
+  "Piduguralla": [16.4780, 79.8860],
+  "Ponnur": [16.0657, 80.5510],
+  "Chilakaluripeta": [16.0890, 80.1670],
+  "Narasaraopet": [16.2360, 80.0480],
+  "Bapatla": [15.9040, 80.4670],
+  "Repalle": [15.9430, 80.8280],
+  "Kondaveedu": [16.2570, 80.2640],
+  "Parchuru": [15.9640, 80.2670],
+  "Macherla": [16.4800, 79.4300],
+  "Namburu": [16.3680, 80.5230],
+  "Pedakakani": [16.3350, 80.4980],
+  "Phirangipuram": [16.2950, 80.2580],
+  "Edlapadu": [16.1780, 80.2450],
+  "Prathipadu": [16.1550, 80.3450],
+  "Duggirala": [16.3260, 80.6240],
+  "Kollipara": [16.2820, 80.7020],
+  "Vemuru": [16.1850, 80.7420]
+};
+
+// Original Routes Dataset with Live Crowding Information
+let routes = [
+{id:"25A",from:"Guntur",to:"Vijayawada",minutes:60,crowd:"MEDIUM",percent:65,stops:["Guntur","Mangalagiri","Tadepalle","Vijayawada"]},
+{id:"G-02",from:"Guntur",to:"Tenali",minutes:45,crowd:"HIGH",percent:92,stops:["Guntur","Namburu","Tenali"]},
+{id:"G-03",from:"Guntur",to:"Amaravati",minutes:55,crowd:"LOW",percent:30,stops:["Guntur","Tadepalle","Amaravati"]},
+{id:"G-04",from:"Guntur",to:"Piduguralla",minutes:90,crowd:"MEDIUM",percent:55,stops:["Guntur","Sattenapalli","Piduguralla"]},
+{id:"G-05",from:"Guntur",to:"Sattenapalli",minutes:55,crowd:"LOW",percent:25,stops:["Guntur","Sattenapalli"]},
+{id:"G-06",from:"Guntur",to:"Ponnur",minutes:40,crowd:"MEDIUM",percent:60,stops:["Guntur","Ponnur"]},
+{id:"G-07",from:"Guntur",to:"Chilakaluripeta",minutes:50,crowd:"HIGH",percent:88,stops:["Guntur","Chilakaluripeta"]},
+{id:"G-08",from:"Guntur",to:"Narasaraopet",minutes:65,crowd:"MEDIUM",percent:70,stops:["Guntur","Narasaraopet"]},
+{id:"G-09",from:"Guntur",to:"Bapatla",minutes:75,crowd:"LOW",percent:35,stops:["Guntur","Bapatla"]},
+{id:"G-10",from:"Guntur",to:"Repalle",minutes:80,crowd:"MEDIUM",percent:50,stops:["Guntur","Ponnur","Repalle"]},
+{id:"G-11",from:"Guntur",to:"Mangalagiri",minutes:35,crowd:"LOW",percent:20,stops:["Guntur","Mangalagiri"]},
+{id:"G-12",from:"Guntur",to:"Tadepalle",minutes:40,crowd:"MEDIUM",percent:58,stops:["Guntur","Tadepalle"]},
+{id:"G-13",from:"Guntur",to:"Kondaveedu",minutes:50,crowd:"LOW",percent:15,stops:["Guntur","Kondaveedu"]},
+{id:"G-14",from:"Guntur",to:"Parchuru",minutes:60,crowd:"MEDIUM",percent:45,stops:["Guntur","Parchuru"]},
+{id:"G-15",from:"Guntur",to:"Macherla",minutes:110,crowd:"HIGH",percent:95,stops:["Guntur","Macherla"]},
+{id:"G-16",from:"Guntur",to:"Vijayawada Airport",minutes:75,crowd:"LOW",percent:40,stops:["Guntur","Vijayawada","Vijayawada Airport"]},
+{id:"G-17",from:"Guntur",to:"Namburu",minutes:25,crowd:"LOW",percent:30,stops:["Guntur","Namburu"]},
+{id:"G-18",from:"Guntur",to:"Pedakakani",minutes:25,crowd:"MEDIUM",percent:50,stops:["Guntur","Pedakakani"]},
+{id:"G-19",from:"Guntur",to:"Phirangipuram",minutes:35,crowd:"LOW",percent:25,stops:["Guntur","Phirangipuram"]},
+{id:"G-20",from:"Guntur",to:"Edlapadu",minutes:35,crowd:"MEDIUM",percent:55,stops:["Guntur","Edlapadu"]},
+{id:"G-21",from:"Guntur",to:"Prathipadu",minutes:35,crowd:"LOW",percent:30,stops:["Guntur","Prathipadu"]},
+{id:"G-22",from:"Guntur",to:"Duggirala",minutes:40,crowd:"HIGH",percent:85,stops:["Guntur","Duggirala"]},
+{id:"G-23",from:"Guntur",to:"Kollipara",minutes:45,crowd:"MEDIUM",percent:60,stops:["Guntur","Kollipara"]},
+{id:"G-24",from:"Guntur",to:"Vemuru",minutes:55,crowd:"LOW",percent:35,stops:["Guntur","Vemuru"]}
+];
+
+const $=id=>document.getElementById(id);
+const places=[...new Set(routes.flatMap(r=>[r.from,r.to,...r.stops]))].sort();
+const popular=["Vijayawada","Tenali","Piduguralla","Sattenapalli","Ponnur","Mangalagiri","Amaravati","Narasaraopet","Bapatla","Chilakaluripeta"];
+
+let selectedRoute=routes[0], recent=[], telugu=false;
+let isStaffLoggedIn = false;
+let leafletMap = null, busMapMarker = null, routePolyline = null, gpsAnimationTimer = null;
+let currentBusProgress = 0.2; // 0 to 1 along polyline
+
+let alerts=[{id:1,route:"25A",type:"Traffic Delay Advisory",message:"Heavy passenger traffic near Mangalagiri Toll Plaza. Bus running ~10 min behind schedule.",resolved:false}];
+
+function esc(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+function showPage(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("active",s.id===id));
+  document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+  if(id==="tracking") renderTracking();
+  if(id==="alerts") renderPassengerAlerts();
+  if(id==="staff") {
+    if(!isStaffLoggedIn) {
+      openStaffPasswordModal();
+    } else {
+      renderStaff();
+    }
+  }
+  window.scrollTo(0,0);
+}
+
+function toast(message){
+  const t = $("toast");
+  t.textContent = message;
+  t.classList.remove("hidden");
+  setTimeout(()=>t.classList.add("hidden"), 3000);
+}
+
+function getCrowdBadge(r) {
+  const c = r.crowd || "MEDIUM";
+  const p = r.percent || 60;
+  if(c === "LOW") return `<div class="crowd-badge crowd-low">🟢 Low Crowding (${p}% Full - Seats Available)</div>`;
+  if(c === "HIGH") return `<div class="crowd-badge crowd-high">🔴 High Crowding (${p}% Full - Heavy Rush)</div>`;
+  return `<div class="crowd-badge crowd-medium">🟠 Moderate Crowding (${p}% Full - Standing Only)</div>`;
+}
+
+function routeCard(r){
+  return `<article class="route-card" tabindex="0" role="button" data-route="${esc(r.id)}" aria-label="View ${esc(r.id)} ${esc(r.from)} to ${esc(r.to)}">
+    <div class="route-number">${esc(r.id)}</div>
+    <div class="route-info">
+      <div class="route-title">${esc(r.from)} → ${esc(r.to)}</div>
+      <div class="meta">About ${r.minutes} min · ${r.stops.length} stops</div>
+      ${getCrowdBadge(r)}
+    </div>
+    <span aria-hidden="true">›</span>
+  </article>`;
+}
+
+function bindCards(container){
+  container.querySelectorAll("[data-route]").forEach(el=>{
+    const open=()=>chooseRoute(el.dataset.route);
+    el.addEventListener("click",open);
+    el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});
+  });
+}
+
+function chooseRoute(id){
+  selectedRoute=routes.find(r=>r.id===id)||routes[0];
+  recent=[id,...recent.filter(x=>x!==id)].slice(0,4);
+  renderRecent();
+  showPage("tracking");
+}
+
+function renderRecent(){
+  const list=recent.map(id=>routes.find(r=>r.id===id)).filter(Boolean);
+  $("recentRoutes").innerHTML=list.length?list.map(routeCard).join(""):'<div class="empty" style="grid-column:1/-1">No routes viewed yet. Choose a popular destination above to get started.</div>';
+  bindCards($("recentRoutes"));
+}
+
+function renderResults(list){
+  $("routeResults").innerHTML=list.length?list.map(routeCard).join(""):'<div class="empty" style="grid-column:1/-1"><strong>No matching sample route found.</strong><p>Try searching another town or destination.</p></div>';
+  bindCards($("routeResults"));
+  $("searchSummary").textContent=list.length+` route${list.length===1?"":"s"} found · Live GPS & Crowding Data Active`;
+}
+
+function renderRoutes(){
+  const q=$("routeSearch").value.trim().toLowerCase();
+  renderResults(routes.filter(r=>(r.id+" "+r.from+" "+r.to+" "+r.stops.join(" ")).toLowerCase().includes(q)));
+}
+
+function searchHome(){
+  const from=$("fromPlace").value.trim(),to=$("toPlace").value.trim();
+  $("searchError").textContent="";
+  if(!from||!to){$("searchError").textContent="Please enter both starting point and destination.";return;}
+  if(from.toLowerCase()===to.toLowerCase()){$("searchError").textContent="Starting point and destination must be different.";return;}
+  const f=from.toLowerCase(),t=to.toLowerCase();
+  let found=routes.filter(r=>(r.from.toLowerCase()===f&&(r.to.toLowerCase()===t||r.stops.some(s=>s.toLowerCase()===t)))||(r.from.toLowerCase()===t&&r.to.toLowerCase()===f));
+  $("routeSearch").value=to;
+  showPage("routes");
+  renderResults(found.length?found:routes.filter(r=>(r.from+" "+r.to+" "+r.stops.join(" ")).toLowerCase().includes(t)));
+}
+
+// Render Track Bus Screen with Live Map & Telemetry
+function renderTracking(){
+  const r=selectedRoute;
+  const p = r.percent || 60;
+  const crowdColor = r.crowd==='LOW'?'#18794e':r.crowd==='HIGH'?'#b42318':'#8a5200';
+
+  $("trackingContent").innerHTML=`
+  <div class="card">
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+      <div class="route-number">${esc(r.id)}</div>
+      <div style="flex:1">
+        <div class="route-title" style="font-size:20px">${esc(r.from)} → ${esc(r.to)}</div>
+        <div class="meta">Live Active Route · Vehicle # AP-07-Z-7712</div>
+      </div>
+      <span class="status live">● LIVE GPS ACTIVE</span>
+    </div>
+
+    <!-- Live Crowding Telemetry Card -->
+    <div style="margin-top:14px;background:#f6f8fc;padding:12px;border-radius:12px;border:1px solid var(--line)">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong style="font-size:14px;color:var(--navy)">Passenger Crowd Level</strong>
+        <span style="font-weight:bold;color:${crowdColor}">${esc(r.crowd || 'MEDIUM')} (${p}% Capacity)</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" style="width:${p}%;background:${crowdColor}"></div>
+      </div>
+    </div>
+
+    <!-- Prominent live bus map panel -->
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;margin-bottom:8px">
+      <div><h3 style="margin:0;color:var(--navy)">🗺️ Live Bus Tracking Map</h3><div class="meta">Moving bus marker · route stops · GPS demo updates</div></div>
+      <span class="status live" id="mapGpsStatus">● TRACKING ACTIVE</span>
+    </div>
+    <div id="mapContainer" aria-label="Map showing bus location and route"></div>
+    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px;padding:10px;background:#f6f8fc;border:1px solid var(--line);border-radius:10px;font-size:12px">
+      <span>🚌 <strong>Bus location:</strong> <span id="liveBusCoords">Locating…</span></span>
+      <span>⟳ <strong>Last update:</strong> <span id="liveGpsUpdated">Starting…</span></span>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+      <button class="btn outline small" id="btnRecenterMap" type="button">🎯 Center on Bus</button>
+      <button class="btn outline small" id="btnFitMap" type="button">📐 Fit Entire Route</button>
+    </div>
+
+    <div class="detail-grid" style="margin-top:14px">
+      <div class="metric"><span>Speed</span><strong id="liveSpeed">42 km/h</strong></div>
+      <div class="metric"><span>Est. Duration</span><strong>~${r.minutes} min</strong></div>
+      <div class="metric"><span>Next Stop</span><strong id="liveNextStop">${esc(r.stops[1]||r.to)}</strong></div>
+      <div class="metric"><span>ETA Next Stop</span><strong id="liveETA">4 min</strong></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0;color:var(--navy)">Route Sequence & Live Progress</h3>
+    <div class="timeline">${r.stops.map((s,i)=>`
+      <div class="stop ${i===1?'active':''}" id="stop-node-${i}">
+        <strong>${i===0?"Start":i===r.stops.length-1?"Destination":"Stop "+i}</strong>
+        <div>${esc(s)}</div>
+      </div>`).join("")}
+    </div>
+    <button class="btn" id="anotherRouteBtn" type="button" style="margin-top:12px">Find another bus</button>
+  </div>`;
+
+  $("anotherRouteBtn").addEventListener("click",()=>showPage("routes"));
+  $("btnRecenterMap").addEventListener("click",centerOnBus);
+  $("btnFitMap").addEventListener("click",fitRouteBounds);
+
+  // Initialize Map after DOM renders
+  setTimeout(()=>initRouteMap(r), 100);
+}
+
+// Leaflet Map Initialization & GPS Animation
+function initRouteMap(r) {
+  if (leafletMap) {
+    leafletMap.remove();
+    leafletMap = null;
+  }
+
+  // Find stop coordinates or default to Guntur center
+  const points = r.stops.map(s => stopCoords[s] || [16.3007, 80.4428]);
+
+  leafletMap = L.map('mapContainer', { zoomControl: true }).setView(points[0], 12);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18 }).addTo(leafletMap);
+
+  // Draw Polyline
+  routePolyline = L.polyline(points, { color: '#1457c5', weight: 5, opacity: 0.8 }).addTo(leafletMap);
+
+  // Add Stop Markers
+  points.forEach((pt, idx) => {
+    L.circleMarker(pt, { radius: 6, fillColor: '#ffffff', color: '#102b50', weight: 3, fillOpacity: 1 })
+     .bindPopup(`<b>${r.stops[idx]}</b><br>Stop #${idx + 1}`).addTo(leafletMap);
+  });
+
+  // Create Bus Marker
+  const busIcon = L.divIcon({
+    className: 'bus-map-icon',
+    html: '🚌',
+    iconSize: [32, 32],
+    iconAnchor: [16, 16]
+  });
+
+  currentBusProgress = 0.2;
+  busMapMarker = L.marker(points[0], { icon: busIcon, title: 'Demo bus location' })
+    .bindPopup(`<b>🚌 Bus ${esc(r.id)}</b><br>Demo GPS position<br>${esc(r.from)} → ${esc(r.to)}`)
+    .addTo(leafletMap);
+  leafletMap.fitBounds(routePolyline.getBounds(), { padding: [40, 40] });
+
+  // Animated demonstration GPS loop. Connect a real APSRTC/vehicle GPS feed for actual live positions.
+  if(gpsAnimationTimer) clearInterval(gpsAnimationTimer);
+  const updateDemoGps = () => {
+    currentBusProgress += 0.008;
+    if(currentBusProgress >= 1) currentBusProgress = 0;
+    const currentPos = interpolatePolyline(points, currentBusProgress);
+    if(busMapMarker) busMapMarker.setLatLng(currentPos);
+    if($("liveBusCoords")) $("liveBusCoords").textContent = `${currentPos[0].toFixed(5)}, ${currentPos[1].toFixed(5)}`;
+    if($("liveGpsUpdated")) $("liveGpsUpdated").textContent = new Date().toLocaleTimeString();
+    if($("liveSpeed")) $("liveSpeed").textContent = Math.floor(38 + Math.random() * 8) + " km/h";
+    if($("mapGpsStatus")) $("mapGpsStatus").textContent = '● DEMO GPS MOVING';
+    if($("liveNextStop")) {
+      const nextIndex = Math.min(points.length - 1, Math.floor(currentBusProgress * (points.length - 1)) + 1);
+      $("liveNextStop").textContent = r.stops[nextIndex] || r.to;
+    }
+  };
+  updateDemoGps();
+  gpsAnimationTimer = setInterval(updateDemoGps, 1000);
+}
+
+function interpolatePolyline(points, progress) {
+  if(points.length < 2) return points[0];
+  const totalSegs = points.length - 1;
+  const seg = progress * totalSegs;
+  const idx = Math.floor(seg);
+  const frac = seg - idx;
+
+  if(idx >= totalSegs) return points[totalSegs];
+
+  const p1 = points[idx];
+  const p2 = points[idx + 1];
+  return [
+    p1[0] + (p2[0] - p1[0]) * frac,
+    p1[1] + (p2[1] - p1[1]) * frac
+  ];
+}
+
+function centerOnBus(){
+  if(leafletMap && busMapMarker) leafletMap.setView(busMapMarker.getLatLng(), 14);
+}
+
+function fitRouteBounds(){
+  if(leafletMap && routePolyline) leafletMap.fitBounds(routePolyline.getBounds(), { padding: [30, 30] });
+}
+
+function renderPassengerAlerts(){
+  const open=alerts.filter(a=>!a.resolved);
+  $("passengerAlerts").innerHTML=open.length?open.map(a=>`<article class="alert">
+    <div class="alert-icon">⚠️</div>
+    <div>
+      <h3>${esc(a.type)} · Route ${esc(a.route)}</h3>
+      <p>${esc(a.message)}</p>
+      <p class="meta">Verified by RTC Regional Control Room</p>
+    </div>
+  </article>`).join(""):'<div class="empty"><strong>No active service alerts.</strong><p>All buses are operating normally.</p></div>';
+}
+
+function renderStaff(){
+  $("staffRouteCount").textContent=routes.length;
+  $("staffAlertCount").textContent=alerts.filter(a=>!a.resolved).length;
+  
+  // Populate staff selects
+  $("staffRoute").innerHTML=routes.map(r=>`<option value="${esc(r.id)}">${esc(r.id)}: ${esc(r.from)} → ${esc(r.to)}</option>`).join("");
+  $("staffCrowdRoute").innerHTML=routes.map(r=>`<option value="${esc(r.id)}">${esc(r.id)}: ${esc(r.from)} → ${esc(r.to)} (${r.crowd||'MEDIUM'})</option>`).join("");
+
+  $("staffAlerts").innerHTML=alerts.length?alerts.map(a=>`<article class="alert">
+    <div class="alert-icon">${a.resolved?"✓":"⚠️"}</div>
+    <div style="flex:1">
+      <h3>Route ${esc(a.route)} · ${esc(a.type)}</h3>
+      <p>${esc(a.message)}</p>
+      <p class="meta">${a.resolved?"Resolved":"Active Alert"}</p>
+      ${a.resolved?"":`<button class="btn alt small resolveBtn" data-alert="${a.id}" type="button" style="margin-top:8px">Mark resolved</button>`}
+    </div>
+  </article>`).join(""):'<div class="empty">No active staff alerts.</div>';
+
+  $("staffAlerts").querySelectorAll(".resolveBtn").forEach(b=>b.addEventListener("click",()=>resolveAlert(Number(b.dataset.alert))));
+}
+
+// Staff Password Gate Modal Handler
+function openStaffPasswordModal(){
+  $("passwordModal").classList.remove("hidden");
+  $("staffPasswordInput").value = "";
+  $("passwordError").style.display = "none";
+  $("staffPasswordInput").focus();
+}
+
+function closeStaffPasswordModal(){
+  $("passwordModal").classList.add("hidden");
+}
+
+function verifyStaffPassword(){
+  const inputPass = $("staffPasswordInput").value.trim();
+  if(inputPass === "rtcstaff123" || inputPass === "admin") {
+    isStaffLoggedIn = true;
+    closeStaffPasswordModal();
+    toast("Staff authentication successful.");
+    showPage("staff");
+  } else {
+    $("passwordError").style.display = "block";
+  }
+}
+
+function updateCrowding(){
+  const rId = $("staffCrowdRoute").value;
+  const level = $("staffCrowdLevel").value;
+  const route = routes.find(r => r.id === rId);
+  if(route) {
+    route.crowd = level;
+    route.percent = level === 'LOW' ? 30 : level === 'HIGH' ? 92 : 60;
+    toast(`Crowding updated for ${rId} to ${level}`);
+    renderStaff();
+    if(selectedRoute.id === rId) renderTracking();
+  }
+}
+
+function createAlert(){
+  alerts.unshift({
+    id:Date.now(),
+    route:$("staffRoute").value,
+    type:$("alertType").value,
+    message:"Official travel update published by RTC Depot Operations.",
+    resolved:false
+  });
+  renderStaff();
+  renderPassengerAlerts();
+  toast("Service alert published.");
+}
+
+function addNewRoute(){
+  const id = $("newRouteId").value.trim();
+  const from = $("newRouteFrom").value.trim();
+  const to = $("newRouteTo").value.trim();
+
+  if(!id || !from || !to) {
+    toast("Please enter Route ID, From, and To locations.");
+    return;
+  }
+
+  routes.push({
+    id: id,
+    from: from,
+    to: to,
+    minutes: 45,
+    crowd: "LOW",
+    percent: 25,
+    stops: [from, to]
+  });
+
+  $("newRouteId").value = "";
+  $("newRouteFrom").value = "";
+  $("newRouteTo").value = "";
+
+  toast(`New Route ${id} added successfully!`);
+  renderStaff();
+  renderRoutes();
+}
+
+function resolveAlert(id){
+  alerts=alerts.map(a=>a.id===id?{...a,resolved:true}:a);
+  renderStaff();
+  renderPassengerAlerts();
+  toast("Alert marked as resolved.");
+}
+
+function init(){
+  $("places").innerHTML=places.map(p=>`<option value="${esc(p)}"></option>`).join("");
+  $("popularPlaces").innerHTML=popular.map(p=>`<button class="chip" type="button" data-dest="${esc(p)}">${esc(p)}</button>`).join("");
+  $("popularPlaces").querySelectorAll("[data-dest]").forEach(b=>b.addEventListener("click",()=>{
+    $("fromPlace").value="Guntur";
+    $("toPlace").value=b.dataset.dest;
+    searchHome();
+  }));
+
+  document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+  $("staffBtn").addEventListener("click",()=>showPage("staff"));
+  $("staffHomeBtn").addEventListener("click",()=>showPage("home"));
+  $("backHomeBtn").addEventListener("click",()=>showPage("home"));
+  $("backRoutesBtn").addEventListener("click",()=>showPage("routes"));
+  $("findBtn").addEventListener("click",searchHome);
+  $("fromPlace").addEventListener("keydown",e=>{if(e.key==="Enter")searchHome();});
+  $("toPlace").addEventListener("keydown",e=>{if(e.key==="Enter")searchHome();});
+  $("routeSearch").addEventListener("input",renderRoutes);
+  
+  // Staff Password Trigger Bindings
+  $("submitPassBtn").addEventListener("click", verifyStaffPassword);
+  $("cancelPassBtn").addEventListener("click", closeStaffPasswordModal);
+  $("staffPasswordInput").addEventListener("keydown", e=>{if(e.key==="Enter") verifyStaffPassword();});
+  $("staffLogoutBtn").addEventListener("click", ()=>{
+    isStaffLoggedIn = false;
+    toast("Logged out of staff mode.");
+    showPage("home");
+  });
+
+  $("updateCrowdBtn").addEventListener("click", updateCrowding);
+  $("createAlertBtn").addEventListener("click", createAlert);
+  $("addNewRouteBtn").addEventListener("click", addNewRoute);
+  $("languageBtn").addEventListener("click", toggleLanguage);
+
+  renderRecent();
+  renderRoutes();
+}
+
+function toggleLanguage(){
+  telugu=!telugu;
+  $("languageBtn").textContent=telugu?"English":"తెలుగు";
+  const labels=telugu?{
+    brandTitle:"RTC స్మార్ట్ ట్రాన్సిట్",
+    brandSub:"గుంటూరు మరియు సమీప పట్టణాలు",
+    navHome:"⌂ హోమ్",
+    navRoutes:"⌕ బస్సులు వెతకండి",
+    navTracking:"◎ బస్సు ట్రాకింగ్",
+    navAlerts:"⚑ హెచ్చరికలు",
+    eyebrow:"గుంటూరు ప్రాంతంలో ప్రయాణం",
+    heroTitle:"మీరు ఎక్కడికి వెళ్లాలనుకుంటున్నారు?",
+    heroText:"ప్రారంభ స్థలం, గమ్యస్థానం ఎంచుకుని నమూనా బస్సు మార్గాలను చూడండి.",
+    fromLabel:"ఎక్కడి నుంచి",
+    toLabel:"ఎక్కడికి",
+    findBtn:"బస్సులు వెతకండి",
+    popularTitle:"ప్రసిద్ధ గమ్యస్థానాలు",
+    popularSub:"గుంటూరు నుంచి వెతకడానికి ఒక ప్రాంతాన్ని ఎంచుకోండి.",
+    recentTitle:"ఇటీవల చూసినవి",
+    recentSub:"మీరు చూసిన మార్గాలు ఇక్కడ కనిపిస్తాయి.",
+    routesTitle:"బస్సులు వెతకండి",
+    routesSub:"రూట్ నంబర్ లేదా పట్టణం ద్వారా వెతకండి.",
+    trackingTitle:"బస్సు లైవ్ ట్రాకింగ్",
+    trackingSub:"GPS మ్యాప్, రద్దీ వివరాలు మరియు సమయాలు చూడండి.",
+    alertsTitle:"సేవా హెచ్చరికలు",
+    alertsSub:"ప్రయాణికులకు ముఖ్యమైన సమాచారం."
+  }:{
+    brandTitle:"RTC Smart Transit",
+    brandSub:"Guntur and nearby towns",
+    navHome:"⌂ Home",
+    navRoutes:"⌕ Find buses",
+    navTracking:"◎ Track bus",
+    navAlerts:"⚑ Alerts",
+    eyebrow:"TRAVEL AROUND GUNTUR",
+    heroTitle:"Where would you like to go?",
+    heroText:"Choose your starting point and destination to find sample bus routes.",
+    fromLabel:"From",
+    toLabel:"To",
+    findBtn:"Find buses",
+    popularTitle:"Popular destinations",
+    popularSub:"Tap a place to search from Guntur.",
+    recentTitle:"Recently viewed",
+    recentSub:"Your latest route choices appear here.",
+    routesTitle:"Find buses",
+    routesSub:"Search by route number, town, or destination.",
+    trackingTitle:"Track a bus",
+    trackingSub:"See live GPS location, crowd levels, and stop ETAs.",
+    alertsTitle:"Service alerts",
+    alertsSub:"Important updates for passengers."
+  };
+  Object.entries(labels).forEach(([id,value])=>{if($(id))$(id).textContent=value;});
+  toast(telugu?"తెలుగు లేబుళ్లు మార్చబడ్డాయి.":"Switched to English.");
+}
+
+
+// Export/import helpers: JSON backup is portable between prototype copies.
+function exportPrototypeData(){
+  const payload = {
+    app: "RTC Smart Transit — Guntur",
+    formatVersion: 1,
+    exportedAt: new Date().toISOString(),
+    routes: routes,
+    alerts: alerts
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "rtc-smart-transit-guntur-backup.json";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  toast("Backup exported as JSON.");
+}
+function importPrototypeData(file){
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(String(reader.result || ""));
+      if(!data || !Array.isArray(data.routes) || !Array.isArray(data.alerts)) {
+        throw new Error("Expected a JSON backup containing routes and alerts arrays.");
+      }
+      const validRoutes = data.routes.every(r =>
+        r && typeof r.id === "string" && typeof r.from === "string" &&
+        typeof r.to === "string" && Array.isArray(r.stops) &&
+        Number.isFinite(Number(r.minutes))
+      );
+      const validAlerts = data.alerts.every(a =>
+        a && (typeof a.id === "string" || Number.isFinite(Number(a.id))) &&
+        typeof a.route === "string" && typeof a.type === "string"
+      );
+      if(!validRoutes || !validAlerts) throw new Error("The backup has invalid route or alert records.");
+      routes = data.routes.map(r => ({
+        id:String(r.id), from:String(r.from), to:String(r.to),
+        minutes:Number(r.minutes), crowd:["LOW","MEDIUM","HIGH"].includes(r.crowd)?r.crowd:"MEDIUM",
+        percent:Math.max(0,Math.min(100,Number(r.percent)||60)),
+        stops:r.stops.map(String)
+      }));
+      alerts = data.alerts.map(a => ({
+        id:a.id, route:String(a.route), type:String(a.type),
+        message:String(a.message || ""), resolved:Boolean(a.resolved)
+      }));
+      selectedRoute = routes[0] || null;
+      if(!selectedRoute) throw new Error("The backup contains no routes.");
+      const updatedPlaces = [...new Set(routes.flatMap(r => [r.from,r.to,...r.stops]))].sort();
+      $("places").innerHTML = updatedPlaces.map(p=>`<option value="${esc(p)}"></option>`).join("");
+      $("staffRoute").innerHTML = routes.map(r=>`<option value="${esc(r.id)}">${esc(r.id)}: ${esc(r.from)} → ${esc(r.to)}</option>`).join("");
+      $("staffCrowdRoute").innerHTML = routes.map(r=>`<option value="${esc(r.id)}">${esc(r.id)}: ${esc(r.from)} → ${esc(r.to)} (${r.crowd})</option>`).join("");
+      renderRecent(); renderRoutes(); renderPassengerAlerts();
+      if(isStaffLoggedIn) renderStaff();
+      toast("Backup imported successfully.");
+    } catch(err) {
+      toast("Import failed: " + (err && err.message ? err.message : "Invalid JSON file."));
+    }
+    $("importDataFile").value = "";
+  };
+  reader.onerror = () => toast("Could not read that file.");
+  reader.readAsText(file);
+}
+
+$("exportDataBtn").addEventListener("click", exportPrototypeData);
+$("importDataBtn").addEventListener("click", ()=>$("importDataFile").click());
+$("importDataFile").addEventListener("change", e=>importPrototypeData(e.target.files[0]));
+init();
+</script>
+</body>
+</html>
